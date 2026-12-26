@@ -1,4 +1,4 @@
-"""Вся сборка из этой папки. Оригинальная запись используется только в заставке."""
+"""ППК · ResuRection. Без аргументов синтезирует звук и строит видео без исходной записи."""
 
 import argparse
 import subprocess
@@ -39,15 +39,24 @@ def solo(out):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--audio-only", action="store_true", help="Пропустить отрисовку видео")
-    cli.add_argument("--no-intro", action="store_true", help="Заменить цитату тишиной для проверки синтеза")
+    inputs = cli.add_mutually_exclusive_group()
+    inputs.add_argument("--mp3", type=Path, help="Локальный Space Club Mix для 12-секундного сравнения")
+    inputs.add_argument("--intro", type=Path, help="Готовый Intro.flac из комплекта фильма")
+    inputs.add_argument("--no-intro", action="store_true", help="Оставить первые 12 секунд пустыми")
     cli.add_argument("--out", type=Path, default=HERE / "render")
     args = cli.parse_args()
+    source = args.mp3 or args.intro
+    intro = ["--no-intro"] if args.no_intro else []
+    if source:
+        suffix = ".mp3" if args.mp3 else ".flac"
+        if source.suffix.lower() != suffix or not source.is_file():
+            cli.error(f"Укажите существующий файл {suffix} для заставки")
+        intro = ["--mp3" if args.mp3 else "--intro", source.resolve()]
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    intro = [] if args.no_intro else ["--intro", HERE / "Intro.flac"]
     subprocess.run([sys.executable, SRC / "music.py", *intro, "--out", out, "--stems"], check=True)
     solo(out)
-    if not args.no_intro:
+    if source:
         compare(out)
     if not args.audio_only:
         subprocess.run([sys.executable, SRC / "render.py", out, out / "PPK-ResuRection.mp4"], check=True)

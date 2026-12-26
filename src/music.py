@@ -1,4 +1,4 @@
-"""Генератор звука. Запуск описан в README. Исходная запись нужна лишь на первые 12 с."""
+"""Синтез звука. По умолчанию в заставке звучат семь тактов из финала."""
 
 import argparse
 import json
@@ -332,7 +332,7 @@ class Prod:
                 buf[-int(S * 0.46) :] *= np.linspace(1, 0, int(S * 0.46))[:, None]
 
     def quote(self, source):
-        # Этот единственный вызов читает предоставленный MP3.
+        # Только здесь читается внешняя запись для сравнения.
         pos = 0
         if source is None:
             return
@@ -343,7 +343,8 @@ class Prod:
             self.tr["Original"][: bar(TIT)] = quote
             return
         with sf.SoundFile(source) as src:
-            assert src.samplerate == S and src.channels == 2
+            if src.samplerate != S or src.channels != 2:
+                raise ValueError("Для заставки нужен Space Club Mix в стерео, 44 100 Гц")
             # libsndfile при seek в MP3 может декодировать на несколько кадров иначе.
             samples = src.read(dtype="float32")
             if len(samples) < round(459 * S):
@@ -359,7 +360,7 @@ class Prod:
                 pos += n
             assert pos == bar(TIT)
 
-    def emit(self, d, stems=False):
+    def emit(self, d, stems=False, intro="original"):
         d = Path(d)
         d.mkdir(exist_ok=True, parents=True)
         if stems:
@@ -372,12 +373,20 @@ class Prod:
             if stems and i > 0:
                 sf.write(d / "tracks" / f"{i:02}-{name}.flac", tr[bar(TIT) :] * 0.5, S, subtype="PCM_24")
         y = master(mix)
-        y[: bar(TIT)] = self.tr["Original"][: bar(TIT)]
+        if intro == "synth":
+            # Последний такт разгона и первая фраза готового синтеза.
+            head = y[: bar(TIT)]
+            head[:] = y[bar(DROP - 1) : bar(DROP - 1 + TIT)]
+            head[:147] *= np.linspace(0, 1, 147)[:, None]
+            head[-1400:] *= np.linspace(1, 0, 1400)[:, None]
+        else:
+            y[: bar(TIT)] = self.tr["Original"][: bar(TIT)]
         assert np.all(np.isfinite(y))
         assert np.max(abs(y)) < 1
         sf.write(d / "Film.wav", y, S, subtype="PCM_24")
         sf.write(d / "PPK-Synth.wav", y[bar(DROP) :], S, subtype="PCM_24")
-        (d / "events.json").write_text(json.dumps(dict(self.midi), indent=None))
+        (d / "events.json").write_text(json.dumps(dict(self.midi), indent=None), encoding="utf-8")
+        (d / "intro.json").write_text(json.dumps({"mode": intro}), encoding="utf-8")
         self.to_midi(d / "PPK-Synth.mid", DROP * 4)
         self.to_midi(d / "Film.mid", 0)
         return y
@@ -433,17 +442,22 @@ class Prod:
         mf.save(path)
 
 
-def build(path, out, stems=False):
+def build(path, out, stems=False, no_intro=False):
+    if path is not None and no_intro:
+        raise ValueError("Выберите один режим заставки")
+    mode = "original" if path is not None else ("silent" if no_intro else "synth")
     p = Prod()
-    p.arrange()
     p.quote(path)
-    p.emit(out, stems)
+    p.arrange()
+    p.emit(out, stems, intro=mode)
 
 
 if __name__ == "__main__":
     arg = argparse.ArgumentParser()
-    arg.add_argument("--mp3", "--intro", dest="mp3")
+    inputs = arg.add_mutually_exclusive_group()
+    inputs.add_argument("--mp3", "--intro", dest="mp3", type=Path)
+    inputs.add_argument("--no-intro", action="store_true")
     arg.add_argument("--out", default="render")
     arg.add_argument("--stems", action="store_true")
     a = arg.parse_args()
-    build(a.mp3, a.out, a.stems)
+    build(a.mp3, a.out, a.stems, a.no_intro)

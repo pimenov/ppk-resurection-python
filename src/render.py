@@ -36,6 +36,12 @@ def render(folder, out, scale=1, fps=FPS, t0=0, t1=DUR, preset="medium", crf=16,
     )
     ref = av.video.reformatter.VideoReformatter()
     secs = [(round(a * B * fps) - start, round(b * B * fps) - start, k) for a, b, k in SECTIONS]
+    secs[0] = (*secs[0][:2], mov.intro_label)
+    comment = {
+        "original": "Первые 12 секунд — фрагменты Space Club Mix. Затем звучит программный синтез на Python. Синхронная графика и 24 такта главной темы.",
+        "synth": "Все партии, включая заставку, синтезированы на Python. Синхронная графика и 24 такта главной темы.",
+        "silent": "Заставка без звука. С 00:12 звучат синтезированные на Python партии.",
+    }[mov.intro]
     opts = {
         "movflags": "+faststart+write_colr",
         "video_track_timescale": "60000",
@@ -45,7 +51,7 @@ def render(folder, out, scale=1, fps=FPS, t0=0, t1=DUR, preset="medium", crf=16,
         writer.metadata.update(
             title="ППК — Воскрешение. Как устроен Space Club Mix",
             artist="ППК",
-            comment="Первые 12 секунд — фрагменты Space Club Mix. Затем звучит программный синтез на Python. Синхронная графика и 24 такта главной темы.",
+            comment=comment,
         )
         v = writer.add_stream("libx264", rate=fps)
         v.codec_context.width = w
@@ -78,7 +84,7 @@ def render(folder, out, scale=1, fps=FPS, t0=0, t1=DUR, preset="medium", crf=16,
                 ]
             )
         audio_pos = 0
-        keyframes = set(q0 for q0, _, _ in secs)
+        keyframes = {q0 for q0, _, _ in secs}
         for i in range(n):
             t = (i + start) / fps
             mov.draw(t + 0.5 / fps, scale, surface)

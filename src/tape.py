@@ -21,8 +21,13 @@ class Tape:
         self.events = json.loads((self.d / "events.json").read_text())
         self.paths = {p.stem.split("-", 1)[1]: p for p in (self.d / "tracks").glob("*.flac")}
         self.paths["Film"] = self.d / "Film.wav"
+        # Кеши принадлежат одной сборке и не удерживают предыдущие экземпляры Tape.
+        self.get = lru_cache(56)(self.get)
+        self.leveldata = lru_cache(64)(self.leveldata)
+        self.shape = lru_cache(180)(self.shape)
+        self.waveimage = lru_cache(120)(self.waveimage)
+        self.spectrogram = lru_cache(6)(self.spectrogram)
 
-    @lru_cache(56)
     def get(self, key, lo, hi):
         times = 0 if key == "Film" else TIT
         left = bar(lo - times)
@@ -36,7 +41,6 @@ class Tape:
                 x = np.pad(x, ((0, n - len(x)), (0, 0)))
         return x
 
-    @lru_cache(64)
     def leveldata(self, key, lo, hi, c=-1):
         x = self.get(key, lo, hi)
         if c >= 0:
@@ -51,7 +55,6 @@ class Tape:
         pos = min(len(data) - 1, max(0, int((b - lo) * B * FPS)))
         return clamp(float(max(data[max(0, pos - 1) : pos + 1])))
 
-    @lru_cache(180)
     def shape(self, key, lo, hi, w, h, c=-1):
         x = self.get(key, lo, hi)
         if c >= 0:
@@ -69,7 +72,6 @@ class Tape:
         points = list(zip(xp, -upper)) + list(zip(xp[::-1], lower[::-1]))
         return path(points, True)
 
-    @lru_cache(120)
     def waveimage(self, key, lo, hi, w, h, c, col, fraction):
         a = sk.Surface(int(w) + 3, int(h) + 4)
         cv = a.getCanvas()
@@ -87,11 +89,10 @@ class Tape:
             cv.drawImage(self.waveimage(key, lo, hi, w, h, c, col, 1), x, y - h / 2 - 2)
             cv.restore()
 
-    @lru_cache(6)
     def spectrogram(self, key, lo, hi, w, h, f0, f1, col):
         z = self.get(key, lo, hi)
         a = z[:, 0] * 0.7 + z[:, 1] * 0.3
-        freqs, t, out = sg.stft(a, fs=S, nperseg=2048, noverlap=2048 - 286, nfft=4096)
+        _, t, out = sg.stft(a, fs=S, nperseg=2048, noverlap=2048 - 286, nfft=4096)
         ix = np.geomspace(f1, f0, h) * 4096 / S
         freqs2 = np.round(ix).astype(int)
         strength = abs(out[freqs2])

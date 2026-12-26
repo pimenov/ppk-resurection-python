@@ -1,5 +1,6 @@
 """Синхронная графика. Часы партитуры — единый источник времени для звука и картинки."""
 
+import json
 import math
 import os
 import sys
@@ -64,6 +65,10 @@ def ch(b):
 class Film:
     def __init__(self, folder):
         self.tape = Tape(folder)
+        # В исходном комплекте ролика ещё не было intro.json.
+        info = Path(folder) / "intro.json"
+        self.intro = json.loads(info.read_text(encoding="utf-8"))["mode"] if info.exists() else "original"
+        self.intro_label = {"synth": "Синтез", "original": "Оригинал", "silent": "Пауза"}[self.intro]
 
     def draw(self, time, scale=1, canvas=None):
         s = sk.Surface(round(W * scale), round(H * scale)) if canvas is None else canvas
@@ -142,10 +147,15 @@ class Film:
         p.words("Собираю трек на Python", x, 574, 58, TEAL, 700, maxw=R - x)
         p.line(x, 646, R, 646)
         p.circle(x + 15, 712, 12 + 3 * flare(beat(b) % 1), ORANGE)
-        p.words("Оригинал", x + 47, 729, 48, INK, 700)
+        p.words(self.intro_label, x + 47, 729, 48, INK, 700)
         p.mono(stamp(self.t) + " / 00:12", R, 725, 34, TEXT, 400, "r")
         self.tape.wave(p, "Film", 0, 7, x, 834, R - x, 131, ORANGE, b, pale=0.235)
         p.needle(play(b, x, R, 0, 7), 763, 906, 15)
+        if self.intro != "original":
+            p.mono("RESURECTION", side, 986, 33, TEXT, 400, track=2.3)
+            p.mono("10 ДОРОЖЕК", side + si, 986, 31, TEXT, 400, "r")
+            p.words("С 00:12 разберём по партиям.", R, 989, 41, TEXT, 600, "r", maxw=960)
+            return
         if b < 1:
             p.words("«Главное. Подъём!»", side, 989, 41, INK, 700)
             p.mono("07:36", side + si, 986, 32, TEXT, 400, "r")
@@ -349,7 +359,7 @@ class Film:
         self.head(
             "Делю такт на 16 шагов",
             "Бочка звучит на шагах 1, 5, 9 и 13.",
-            "Такт %d из 4" % (1 + int(self.z)),
+            f"Такт {1 + int(self.z)} из 4",
         )
         x0 = 462
         sw = (R - x0) / 16
@@ -529,7 +539,7 @@ class Film:
                 tt = lo + j / 4
                 hot = tt <= b < tt + 1
                 p.mono(
-                    str(int(round(tt - self.start + 1))) + "-й такт",
+                    str(round(tt - self.start + 1)) + "-й такт",
                     pos(tt + 0.5),
                     top - 23,
                     29,
@@ -737,7 +747,7 @@ class Film:
         self.head(
             "Перед возвращением бочки",
             "Сначала слышны мелодия и бас. Затем нарастает барабанная дробь.",
-            "Долей до темы  %02d" % remain,
+            f"Долей до темы  {remain:02d}",
         )
         self.lanes(
             [
@@ -764,7 +774,7 @@ class Film:
         lo = DROP + 6 * seg
         hi = lo + 6
         h = j % 6
-        first = "Такт %02d из 24" % (j + 1)
+        first = f"Такт {j + 1:02d} из 24"
         if seg == 0:
             if h < 4:
                 title = "Все партии вместе"
