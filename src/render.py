@@ -1,4 +1,4 @@
-"""Рендер с общей временной шкалой с точным количеством видеокадров и семплов."""
+"""Encode video and audio on a shared timeline with exact frame and sample counts."""
 
 import argparse
 import time
@@ -38,9 +38,9 @@ def render(folder, out, scale=1, fps=FPS, t0=0, t1=DUR, preset="medium", crf=16,
     secs = [(round(a * B * fps) - start, round(b * B * fps) - start, k) for a, b, k in SECTIONS]
     secs[0] = (*secs[0][:2], mov.intro_label)
     comment = {
-        "original": "Первые 12 секунд — фрагменты Space Club Mix. Затем звучит программный синтез на Python. Синхронная графика и 24 такта главной темы.",
-        "synth": "Все партии, включая заставку, синтезированы на Python. Синхронная графика и 24 такта главной темы.",
-        "silent": "Заставка без звука. С 00:12 звучат синтезированные на Python партии.",
+        "original": "The first 12 seconds use excerpts from Space Club Mix. Python synthesizes everything that follows.",
+        "synth": "Python synthesizes every part, including the intro. The visuals follow all 24 bars of the main theme.",
+        "silent": "The intro is silent. The Python synthesis starts at 00:12.",
     }[mov.intro]
     opts = {
         "movflags": "+faststart+write_colr",
@@ -49,8 +49,8 @@ def render(folder, out, scale=1, fps=FPS, t0=0, t1=DUR, preset="medium", crf=16,
     }
     with av.open(str(out), mode="w", format="mp4", options=opts) as writer:
         writer.metadata.update(
-            title="ППК — Воскрешение. Как устроен Space Club Mix",
-            artist="ППК",
+            title="PPK — ResuRection (Space Club Mix)",
+            artist="PPK",
             comment=comment,
         )
         v = writer.add_stream("libx264", rate=fps)
@@ -114,7 +114,7 @@ def render(folder, out, scale=1, fps=FPS, t0=0, t1=DUR, preset="medium", crf=16,
         for packet in a.encode():
             writer.mux(packet)
     print(
-        "Готово", Path(out).name, Path(out).stat().st_size, "байт", round(time.monotonic() - begin, 1), "с."
+        "Rendered", Path(out).name, Path(out).stat().st_size, "bytes in", round(time.monotonic() - begin, 1), "s"
     )
 
 

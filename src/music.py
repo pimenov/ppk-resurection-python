@@ -339,16 +339,16 @@ class Prod:
         if str(source).lower().endswith(".flac"):
             quote, rate = sf.read(source, dtype="float32", always_2d=True)
             if rate != S or quote.shape != (bar(TIT), 2):
-                raise ValueError("Нужен Intro.flac длительностью 12 секунд")
+                raise ValueError("Intro.flac must be 12 seconds long")
             self.tr["Original"][: bar(TIT)] = quote
             return
         with sf.SoundFile(source) as src:
             if src.samplerate != S or src.channels != 2:
-                raise ValueError("Для заставки нужен Space Club Mix в стерео, 44 100 Гц")
+                raise ValueError("The intro requires a 44.1 kHz stereo copy of Space Club Mix")
             # libsndfile при seek в MP3 может декодировать на несколько кадров иначе.
             samples = src.read(dtype="float32")
             if len(samples) < round(459 * S):
-                raise ValueError("Нужен полный Space Club Mix")
+                raise ValueError("Use the full Space Club Mix recording")
             for i, (start, bars) in enumerate(QUOTES):
                 n = bar(bars)
                 u = round(start * S)
@@ -444,7 +444,7 @@ class Prod:
 
 def build(path, out, stems=False, no_intro=False):
     if path is not None and no_intro:
-        raise ValueError("Выберите один режим заставки")
+        raise ValueError("Choose a single intro mode")
     mode = "original" if path is not None else ("silent" if no_intro else "synth")
     p = Prod()
     p.quote(path)

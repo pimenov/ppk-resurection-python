@@ -1,4 +1,4 @@
-"""Диагностика локального Space Club Mix. Ничего не записывает и не участвует в рендере."""
+"""Analyze a local copy of Space Club Mix without writing files."""
 
 import argparse
 import sys
@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from score import BPM, S, en, hz
 from signalvoice import FIGURE
 
-# Время в конкретном MP3 с учётом начального отступа и сдвига перед темой.
+# Source timings include the leading gap and the offset before the main theme.
 ORIGIN = 0.224
 MEASURED_BPM = 139.975
 
@@ -41,11 +41,11 @@ def peaks(x, low, high, limit=5):
         f = freq[k]
         note = round(69 + 12 * np.log2(f / 440))
         level = 20 * np.log10(max(magnitude[k], 1e-10))
-        yield f"{f:6.1f} Гц ({en(note)}, {level:.0f} дБ)"
+        yield f"{f:6.1f} Hz ({en(note)}, {level:.0f} dB)"
 
 
 def measure_grid(x):
-    """Ищем повторения стартовой бочки возле предполагаемых границ первых тактов."""
+    """Match the opening kick against subsequent downbeats."""
     ref = segment(x, ORIGIN, 0.155)
     points = []
     for index in range(32):
@@ -56,17 +56,17 @@ def measure_grid(x):
         if corr[delay] > 0.35 * (ref @ ref):
             points.append((index, t + delay / S))
     if len(points) < 4:
-        raise ValueError("Не удалось совместить первые удары с сеткой Space Club Mix")
+        raise ValueError("Could not align the opening kicks with the Space Club Mix grid")
     period, first = np.polyfit(*zip(*points), 1)
-    print(f"По {len(points)} тактам · {240 / period:.3f} BPM, первая бочка около {first:.3f} с")
+    print(f"Measured over {len(points)} bars · {240 / period:.3f} BPM, first kick near {first:.3f} s")
 
 
 def voice_resonance(x):
-    """В двух циклах сравниваем спектры на гармониках вручную подобранной ноты."""
+    """Compare harmonics of a selected note across two cycles."""
     size = 8192
     bins = fft.rfftfreq(size, 1 / S)
     duration = 1440 / S
-    print("Электронный голос около 04:35 · нота и номера выделяющихся гармоник по ходу ноты")
+    print("Voice-like synth near 04:35 · note and dominant harmonic numbers over time")
     for step, note, length in FIGURE:
         harmonics = np.arange(1, 21)
         freqs = hz(note) * harmonics
@@ -80,7 +80,7 @@ def voice_resonance(x):
             for v in spectra:
                 power.append(np.array([max(v[abs(bins - f) < 23 + f * 0.006]) ** 2 for f in freqs]))
             difference = np.maximum(0, power[0] - 0.89**2 * power[1])
-            # Снижаем влияние фона в зоне первых двух гармоник.
+            # Reduce interference near the first two harmonics.
             difference[:2] *= [0.20, 0.63]
             trace.append(str(harmonics[difference.argmax()]) if difference.max() > 1e-4 else "·")
         print(f"  {en(note):4}  {'  '.join(trace)}")
@@ -88,18 +88,18 @@ def voice_resonance(x):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("file", type=Path, help="Полная запись Space Club Mix")
+    cli.add_argument("file", type=Path, help="Full Space Club Mix recording")
     cli.add_argument(
-        "--at", type=float, default=position(64), help="Момент для спектрального анализа, секунды"
+        "--at", type=float, default=position(64), help="Start of the analysis window in seconds"
     )
-    cli.add_argument("--seconds", type=float, default=0.108, help="Длина окна для поиска частот")
+    cli.add_argument("--seconds", type=float, default=0.108, help="Length of the analysis window in seconds")
     cli.add_argument("--channel", choices=["mid", "side", "left", "right"], default="mid")
     args = cli.parse_args()
     audio, sr = sf.read(args.file, dtype="float32", always_2d=True)
     if sr != S or audio.shape[1] != 2 or len(audio) < position(161) * S:
-        cli.error("Нужен Space Club Mix, стерео, 44 100 Гц")
+        cli.error("Use a 44.1 kHz stereo recording of Space Club Mix")
     if not (0 <= args.at and 0.01 <= args.seconds <= 5 and args.at + args.seconds <= len(audio) / S):
-        cli.error("Укажите окно от 0,01 до 5 с в пределах записи")
+        cli.error("Select a 0.01 to 5 second window within the recording")
     mid = audio.mean(axis=1)
     measure_grid(mid)
     voice_resonance(mid)
@@ -110,7 +110,7 @@ def main():
         "right": audio[:, 1],
     }
     sample = segment(channels[args.channel], args.at, args.seconds)
-    print(f"Спектральные пики · {args.channel}, {args.at:.3f} с, окно {args.seconds * 1000:.0f} мс")
+    print(f"Spectral peaks · {args.channel}, {args.at:.3f} s, {args.seconds * 1000:.0f} ms window")
     for value in peaks(sample, 30, 12000):
         print(" ", value)
 

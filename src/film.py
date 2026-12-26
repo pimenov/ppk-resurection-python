@@ -142,8 +142,8 @@ class Film:
         p.mono("SPACE CLUB MIX", x, 151, 31, TEXT, 400, track=1.8)
         p.mono("140 BPM", R, 151, 31, TEXT, 400, "r", track=1.4)
         p.line(x, 192, R, 192)
-        p.words("ППК", x - 4, 334, 114, INK, 700)
-        p.words("Воскрешение", x - 4, 464, 116, INK, 700, maxw=R - x + 16)
+        p.words("PPK", x - 4, 334, 114, INK, 700)
+        p.words("ResuRection", x - 4, 464, 116, INK, 700, maxw=R - x + 16)
         p.words("Собираю трек на Python", x, 574, 58, TEAL, 700, maxw=R - x)
         p.line(x, 646, R, 646)
         p.circle(x + 15, 712, 12 + 3 * flare(beat(b) % 1), ORANGE)
@@ -152,7 +152,7 @@ class Film:
         self.tape.wave(p, "Film", 0, 7, x, 834, R - x, 131, ORANGE, b, pale=0.235)
         p.needle(play(b, x, R, 0, 7), 763, 906, 15)
         if self.intro != "original":
-            p.mono("RESURECTION", side, 986, 33, TEXT, 400, track=2.3)
+            p.mono("ResuRection", side, 986, 33, TEXT, 400, track=2.3)
             p.mono("10 ДОРОЖЕК", side + si, 986, 31, TEXT, 400, "r")
             p.words("С 00:12 разберём по партиям.", R, 989, 41, TEXT, 600, "r", maxw=960)
             return
@@ -160,7 +160,7 @@ class Film:
             p.words("«Главное. Подъём!»", side, 989, 41, INK, 700)
             p.mono("07:36", side + si, 986, 32, TEXT, 400, "r")
         else:
-            p.mono("RESURECTION", side, 986, 33, TEXT, 400, track=2.3)
+            p.mono("ResuRection", side, 986, 33, TEXT, 400, track=2.3)
             p.mono("03:12 В МИКСЕ", side + si, 986, 31, TEXT, 400, "r")
         p.words("С 00:12 весь звук синтезирован.", R, 989, 41, TEXT, 600, "r", maxw=960)
 
@@ -168,7 +168,7 @@ class Film:
         p = self.p
         tag = f"{self.i:02}   /   {self.title}"
         p.words(tag, L, 76, 37, self.col, 700, maxw=640)
-        p.mono("ППК    /    ВОСКРЕШЕНИЕ", 960, 75, 31, TEXT, 400, "c", track=0.55)
+        p.mono("PPK    /    ResuRection", 960, 75, 31, TEXT, 400, "c", track=0.55)
         p.mono(stamp(self.t) + " / 02:54", R, 75, 33, INK, 400, "r")
         p.line(L, 116, R, 116)
 
@@ -881,9 +881,9 @@ class Film:
             ss = 690
             cv.drawImage(cover(ss), 129, 184)
             x = 931
-            p.mono("ППК    /    SPACE CLUB MIX", x, 285, 33, TEXT, 400, track=0.8)
+            p.mono("PPK    /    SPACE CLUB MIX", x, 285, 33, TEXT, 400, track=0.8)
             p.line(x, 337, 1786, 337)
-            p.words("Воскрешение", x - 3, 479, 108, INK, 700, maxw=871)
+            p.words("ResuRection", x - 3, 479, 108, INK, 700, maxw=871)
             p.words("Синтез и графика на Python", x, 581, 51, TEAL, 700, maxw=857)
             self.tape.wave(p, "Film", 97, 101.5, x, 742, 855, 133, TEAL, b)
             p.needle(play(b, x, 1786, 97, 101.5), 666, 821, 15)

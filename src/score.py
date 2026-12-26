@@ -1,4 +1,4 @@
-"""ППК · карта короткой версии. Единица времени — четверть, номера тактов от 0."""
+"""PPK — ResuRection. Time is measured in quarter notes and bars are indexed from zero."""
 
 S = 44100
 BPM = 140

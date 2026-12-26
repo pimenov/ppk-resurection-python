@@ -18,22 +18,25 @@ def monogram(p, x, y, w, c=BONE):
     cv = p.cv
     cv.save()
     cv.translate(x, y)
-    cv.scale(w / 544, w / 544)
+    cv.scale(w / 536, w / 544)
     cv.skew(-0.107, 0)
-    for x0 in (0, 188):
-        p.poly(
-            [
-                (x0, 0),
-                (x0 + 168, 0),
-                (x0 + 168, 158),
-                (x0 + 118, 158),
-                (x0 + 118, 44),
-                (x0 + 50, 44),
-                (x0 + 50, 158),
-                (x0, 158),
-            ],
-            c,
-        )
+    # Each P has a closed bowl and an open space below it.
+    glyph = sk.Path()
+    glyph.setFillType(sk.PathFillType.kEvenOdd)
+    glyph.moveTo(0, 0).lineTo(103, 0)
+    glyph.cubicTo(146, 0, 166, 20, 166, 55)
+    glyph.cubicTo(166, 91, 143, 111, 103, 111)
+    glyph.lineTo(50, 111).lineTo(50, 158).lineTo(0, 158).close()
+    glyph.moveTo(50, 38).lineTo(96, 38)
+    glyph.cubicTo(109, 38, 116, 44, 116, 55)
+    glyph.cubicTo(116, 67, 109, 73, 96, 73)
+    glyph.lineTo(50, 73).close()
+    for offset in (0, 183):
+        cv.save()
+        cv.translate(offset, 0)
+        cv.drawPath(glyph, pen(c))
+        cv.restore()
+    cv.translate(-10, 0)
     p.poly(
         [
             (376, 0),
