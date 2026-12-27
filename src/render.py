@@ -10,6 +10,7 @@ import numpy as np
 import skia as sk
 import soundfile as sf
 
+from attribution import COMPOSER, CREDITS
 from film import Film
 from score import DUR, FPS, SECTIONS, B, S
 
@@ -51,7 +52,8 @@ def render(folder, out, scale=1, fps=FPS, t0=0, t1=DUR, preset="medium", crf=16,
         writer.metadata.update(
             title="PPK — ResuRection (Space Club Mix)",
             artist="PPK",
-            comment=comment,
+            composer=COMPOSER,
+            comment=f"{CREDITS}\n\n{comment}",
         )
         v = writer.add_stream("libx264", rate=fps)
         v.codec_context.width = w

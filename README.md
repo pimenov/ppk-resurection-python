@@ -6,11 +6,19 @@
 
 ## English
 
+Eduard Artemyev wrote the original theme, “Pokhod” («Поход»), for the film *Siberiade* («Сибириада»).
+
+This project examines PPK — ResuRection (Space Club Mix).
+
+An educational experiment in software sound synthesis and musical arrangement analysis.
+
+**[Code and music rights](RIGHTS.md#english).** No additional license is granted for the code. The project grants no license to the music, arrangement, performances or recordings, including musical material encoded in Python.
+
 How does a sine wave turn into a bass line? Why does the echo reach your right ear 109 milliseconds before your left? And how can a synth sound as if it’s singing syllables?
 
 This project builds **ResuRection** one part at a time. Watch the notes, waveforms and filters as each instrument comes in. At **01:55**, the rhythm section backs the full 24-bar theme.
 
-![PPK — ResuRection cover and waveform of the synthesized intro](docs/preview.png)
+![PPK — ResuRection. Original theme “Pokhod” by Eduard Artemyev from the film Siberiade. Synthesized intro waveform.](docs/preview.png)
 
 One command renders a chaptered video, a stereo master, ten individual tracks and two MIDI files. **By default, Python generates all the audio locally**, including the intro. You can run it without the original recording, sample packs, plug-ins or API keys. The video’s on-screen explanations and chapter names are in Russian.
 
@@ -108,6 +116,14 @@ Use the same environment for both builds. Different library versions or fonts ca
 ---
 
 ## Русский
+
+Оригинальная музыкальная тема — Эдуард Артемьев, «Поход» из кинофильма «Сибириада».
+
+Исследуемая версия — PPK — ResuRection (Space Club Mix).
+
+Образовательный эксперимент по программному синтезу звука и анализу музыкальной аранжировки.
+
+**[Права на код и музыку](RIGHTS.md#русский).** Дополнительной лицензии на код нет. Проект не предоставляет прав на музыку, аранжировку, исполнение и фонограммы. Это касается и музыкальных партий, записанных в Python.
 
 Как из синусоиды получается бас? Почему эхо справа приходит на 109 миллисекунд раньше, чем слева? И почему кажется, что синтезатор произносит слоги?
 

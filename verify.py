@@ -13,6 +13,7 @@ from scipy import signal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
+from attribution import COMPOSER, CREDITS
 from music import NAMES
 from score import BPM, DROP, DUR, FPS, SECTIONS, TIT, B, N, S, bar
 
@@ -95,6 +96,8 @@ def check_video(movie, master, mode):
     import av
 
     with av.open(str(movie)) as container:
+        check(container.metadata.get("composer") == COMPOSER, "Missing composer credit")
+        check(container.metadata.get("comment", "").startswith(CREDITS + "\n\n"), "Missing music credits")
         video = container.streams.video[0]
         ctx = video.codec_context
         ctx.thread_type = "AUTO"

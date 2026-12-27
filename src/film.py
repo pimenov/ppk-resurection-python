@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import skia as sk
 
+from attribution import MIX, PURPOSE, THEME
 from instruments import AP, DL, DR, bass
 from paint import (
     BLUE,
@@ -139,18 +140,22 @@ class Film:
             0.90,
         )
         x = 969
-        p.mono("SPACE CLUB MIX", x, 151, 31, TEXT, 400, track=1.8)
-        p.mono("140 BPM", R, 151, 31, TEXT, 400, "r", track=1.4)
-        p.line(x, 192, R, 192)
-        p.words("PPK", x - 4, 334, 114, INK, 700)
-        p.words("ResuRection", x - 4, 464, 116, INK, 700, maxw=R - x + 16)
-        p.words("Собираю трек на Python", x, 574, 58, TEAL, 700, maxw=R - x)
-        p.line(x, 646, R, 646)
-        p.circle(x + 15, 712, 12 + 3 * flare(beat(b) % 1), ORANGE)
-        p.words(self.intro_label, x + 47, 729, 48, INK, 700)
-        p.mono(stamp(self.t) + " / 00:12", R, 725, 34, TEXT, 400, "r")
-        self.tape.wave(p, "Film", 0, 7, x, 834, R - x, 131, ORANGE, b, pale=0.235)
-        p.needle(play(b, x, R, 0, 7), 763, 906, 15)
+        p.mono(MIX.upper(), x, 133, 31, TEXT, 400, track=1.8)
+        p.mono("140 BPM", R, 133, 31, TEXT, 400, "r", track=1.4)
+        p.line(x, 162, R, 162)
+        p.words("PPK", x - 4, 258, 94, INK, 700)
+        p.words("ResuRection", x - 4, 362, 106, INK, 700, maxw=R - x + 16)
+        p.words("Собираю трек на Python", x, 441, 54, TEAL, 700, maxw=R - x)
+        p.line(x, 487, R, 487)
+        p.words(THEME[0], x, 550, 39, TEXT, 600, maxw=R - x)
+        p.words(THEME[1], x, 614, 54, INK, 700, maxw=R - x)
+        p.words(THEME[2], x, 667, 41, TEXT, 500, maxw=R - x)
+        p.line(x, 706, R, 706)
+        p.circle(x + 15, 755, 12 + 3 * flare(beat(b) % 1), ORANGE)
+        p.words(self.intro_label, x + 47, 770, 44, INK, 700)
+        p.mono(stamp(self.t) + " / 00:12", R, 768, 33, TEXT, 400, "r")
+        self.tape.wave(p, "Film", 0, 7, x, 854, R - x, 103, ORANGE, b, pale=0.235)
+        p.needle(play(b, x, R, 0, 7), 799, 910, 13)
         if self.intro != "original":
             p.mono("ResuRection", side, 986, 33, TEXT, 400, track=2.3)
             p.mono("10 ДОРОЖЕК", side + si, 986, 31, TEXT, 400, "r")
@@ -874,19 +879,22 @@ class Film:
             "Film",
         )
         self.tip("Арпеджио стихает через два такта. Дальше слышен только хвост эффекта.")
-        if self.t > 171.18:
-            a = smooth((self.t - 171.18) / 0.48)
+        # Keep the filter graph visible until the arpeggio has faded after two bars.
+        if b > 99:
+            a = smooth((b - 99) * B / 0.48)
             cv.saveLayerAlpha(None, round(255 * a))
             p.fill(PAPER)
             ss = 690
             cv.drawImage(cover(ss), 129, 184)
             x = 931
-            p.mono("PPK    /    SPACE CLUB MIX", x, 285, 33, TEXT, 400, track=0.8)
-            p.line(x, 337, 1786, 337)
-            p.words("ResuRection", x - 3, 479, 108, INK, 700, maxw=871)
-            p.words("Синтез и графика на Python", x, 581, 51, TEAL, 700, maxw=857)
-            self.tape.wave(p, "Film", 97, 101.5, x, 742, 855, 133, TEAL, b)
-            p.needle(play(b, x, 1786, 97, 101.5), 666, 821, 15)
+            p.mono("ИССЛЕДУЕМАЯ ВЕРСИЯ", x, 226, 32, TEXT, 400, track=0.8)
+            p.words("PPK — ResuRection", x - 3, 338, 88, INK, 700, maxw=871)
+            p.words(MIX, x, 410, 51, TEAL, 700)
+            p.line(x, 465, 1786, 465)
+            for i, line in enumerate(PURPOSE):
+                p.words(line, x, 548 + 57 * i, 43, INK, 600, maxw=855)
+            self.tape.wave(p, "Film", 97, 101.5, x, 799, 855, 125, TEAL, b)
+            p.needle(play(b, x, 1786, 97, 101.5), 728, 869, 15)
             cv.restore()
 
 
