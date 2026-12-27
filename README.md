@@ -8,6 +8,8 @@
 
 Eduard Artemyev wrote the original theme, “Pokhod” («Поход»), for the film *Siberiade* («Сибириада»).
 
+**Arrangement for PPK — Alexander Polyakov**, according to the [credits for the 2002 Perfecto / PIAS release (PERF27CDM)](https://www.musik-sammler.de/release/ppk-resurection-single-cd-789342/).
+
 This project examines PPK — ResuRection (Space Club Mix).
 
 An educational experiment in software sound synthesis and musical arrangement analysis.
@@ -118,6 +120,8 @@ Use the same environment for both builds. Different library versions or fonts ca
 ## Русский
 
 Оригинальная музыкальная тема — Эдуард Артемьев, «Поход» из кинофильма «Сибириада».
+
+**Аранжировка для ППК — Александр Поляков**, согласно [выходным данным издания Perfecto / PIAS, PERF27CDM (2002)](https://www.musik-sammler.de/release/ppk-resurection-single-cd-789342/).
 
 Исследуемая версия — PPK — ResuRection (Space Club Mix).
 
